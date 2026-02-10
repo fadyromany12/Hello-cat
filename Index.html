@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Will You Be My Valentine?</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;700&display=swap');
 
         :root {
-            --bg-color: #ffc3a0;
-            --bear-color: #e0c3fc;
-            --bear-dark: #8ec5fc;
+            --bg-normal: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            --bg-happy: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            --bg-sad: linear-gradient(135deg, #2c3e50 0%, #4ca1af 100%); /* لون كئيب أعمق */
         }
 
         body {
@@ -20,26 +20,29 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            background: var(--bg-normal);
             font-family: 'Quicksand', sans-serif;
             overflow: hidden;
+            transition: background 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+            touch-action: none;
         }
 
-        /* حاوية الكارت والبار */
         .wrapper {
             position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
+            width: 100%;
         }
 
-        /* === رسم الدبدوب بال CSS === */
+        /* === رسم الدبدوب === */
         .bear-container {
             position: relative;
             width: 200px;
             height: 180px;
-            margin-bottom: -40px; /* تداخل بسيط مع الكارت */
+            margin-bottom: -40px;
             z-index: 2;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); /* حركة ناعمة للرأس */
         }
 
         .ear {
@@ -50,8 +53,8 @@
             background: #d4a373;
             border-radius: 50%;
             border: 4px solid #6b4c35;
+            transition: transform 0.3s;
         }
-
         .ear.left { left: 10px; }
         .ear.right { right: 10px; }
 
@@ -67,6 +70,402 @@
             box-shadow: 0 10px 20px rgba(0,0,0,0.1);
             transition: all 0.3s ease;
         }
+
+        .eye-bg {
+            position: absolute;
+            top: 45px;
+            width: 35px;
+            height: 35px;
+            background: white;
+            border-radius: 50%;
+            border: 2px solid #6b4c35;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        .eye-bg.left { left: 35px; }
+        .eye-bg.right { right: 35px; }
+
+        .pupil {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: #000;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s;
+            pointer-events: none;
+            will-change: transform;
+        }
+        .pupil::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: white;
+            border-radius: 50%;
+            top: 2px; left: 2px;
+        }
+
+        .muzzle {
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70px;
+            height: 50px;
+            background: white;
+            border-radius: 40%;
+            border: 1px solid #e0e0e0;
+        }
+
+        .nose {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 15px;
+            background: #6b4c35;
+            border-radius: 40% 40% 50% 50%;
+        }
+
+        .mouth {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 10px;
+            border-bottom: 3px solid #6b4c35;
+            border-radius: 0 0 20px 20px;
+            transition: 0.3s;
+        }
+
+        .cheeks {
+            position: absolute;
+            top: 65px;
+            width: 20px;
+            height: 10px;
+            background: #ffadad;
+            border-radius: 50%;
+            opacity: 0;
+            transition: 0.3s;
+        }
+        .cheeks.left { left: 25px; }
+        .cheeks.right { right: 25px; }
+
+        .tears {
+            position: absolute;
+            top: 55px;
+            width: 10px;
+            height: 10px;
+            background: #3498db;
+            border-radius: 50% 50% 0 50%;
+            transform: rotate(45deg);
+            opacity: 0;
+            transition: 0.3s;
+        }
+        .tears.left { left: 30px; }
+        .tears.right { right: 30px; }
+
+        /* === حالات الدبدوب === */
+        /* سعيد */
+        .bear-container.happy .cheeks { opacity: 1; transform: scale(1.3); }
+        .bear-container.happy .mouth { 
+            border-radius: 0 0 25px 25px; 
+            height: 15px; width: 35px;
+            border-color: #ff4d6d;
+        }
+        .bear-container.happy .pupil { width: 18px; height: 18px; }
+        .bear-container.happy .ear { transform: translateY(-5px); }
+
+        /* حزين */
+        .bear-container.sad .mouth {
+            border-bottom: none;
+            border-top: 3px solid #6b4c35;
+            border-radius: 20px 20px 0 0;
+            bottom: 5px;
+        }
+        .bear-container.sad .eye-bg {
+            border-top: 10px solid #6b4c35; 
+            height: 28px;
+        }
+        .bear-container.sad .face { transform: translateY(8px); }
+        .bear-container.sad .ear { transform: rotate(20deg); }
+        .bear-container.sad .ear.left { transform: rotate(-20deg); }
+        .bear-container.sad .tears { opacity: 1; animation: cry 1.2s infinite; }
+
+        @keyframes cry {
+            0% { transform: translateY(0) rotate(45deg); opacity: 1; }
+            100% { transform: translateY(20px) rotate(45deg); opacity: 0; }
+        }
+
+        /* === الكارت === */
+        .card {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.1);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            width: 85%;
+            max-width: 380px;
+            z-index: 1;
+        }
+
+        h1 {
+            font-family: 'Pacifico', cursive;
+            color: #d63384;
+            font-size: 2.2rem;
+            margin: 0 0 25px 0;
+            text-shadow: 2px 2px 0px rgba(255,255,255,0.6);
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 10px;
+            min-height: 60px;
+            position: relative; 
+        }
+
+        button {
+            padding: 14px 35px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            white-space: nowrap;
+            z-index: 10;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #yesBtn {
+            background: linear-gradient(45deg, #11998e, #38ef7d);
+            color: white;
+        }
+        #yesBtn:hover { transform: scale(1.1); box-shadow: 0 8px 20px rgba(56, 239, 125, 0.4); }
+
+        #noBtn {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            color: white;
+            position: relative; /* يبدأ كـ Relative */
+            /* حركة الهروب الناعمة */
+            transition: left 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), 
+                        top 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), 
+                        transform 0.2s;
+        }
+
+        /* شاشة النجاح */
+        .success-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+        .success-overlay.show { opacity: 1; pointer-events: all; }
+        .success-overlay img { border-radius: 20px; width: 85%; max-width: 320px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .success-overlay h2 { font-family: 'Pacifico'; color: #ff4d6d; font-size: 2.5rem; margin-top: 20px; text-align: center; }
+
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <div class="bear-container" id="bear">
+            <div class="ear left"></div>
+            <div class="ear right"></div>
+            <div class="face">
+                <div class="eye-bg left"><div class="pupil"></div></div>
+                <div class="eye-bg right"><div class="pupil"></div></div>
+                <div class="cheeks left"></div>
+                <div class="cheeks right"></div>
+                <div class="tears left"></div>
+                <div class="tears right"></div>
+                <div class="muzzle">
+                    <div class="nose"></div>
+                    <div class="mouth"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h1>Will you be my Valentine? 🌹</h1>
+            <div class="btn-group">
+                <button id="yesBtn">Yes! 💖</button>
+                <button id="noBtn">No 💔</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="success-overlay" id="successOverlay">
+        <img src="https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif" alt="Happy Dance">
+        <h2>Yay! I Love You! ❤️</h2>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        const bear = document.getElementById('bear');
+        const pupils = document.querySelectorAll('.pupil');
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const body = document.body;
+        const successOverlay = document.getElementById('successOverlay');
+
+        let cursorX = 0;
+        let cursorY = 0;
+
+        // دالة دقيقة جداً لحساب المسافة لأقرب حافة (Bounding Box Distance)
+        // دي أهم حتة عشان الدبدوب يكون ذكي
+        function getDistanceToElement(x, y, element) {
+            const rect = element.getBoundingClientRect();
+            
+            // حساب المسافة لأقرب نقطة في المستطيل
+            // لو النقطة داخل المستطيل، المسافة هتبقى 0
+            const dx = Math.max(rect.left - x, 0, x - rect.right);
+            const dy = Math.max(rect.top - y, 0, y - rect.bottom);
+            
+            return Math.sqrt(dx * dx + dy * dy);
+        }
+
+        // تحديث حركة العيون ومنطق القرب
+        function updateLogic(x, y) {
+            cursorX = x;
+            cursorY = y;
+
+            // 1. حركة العيون (Eye Tracking)
+            pupils.forEach(pupil => {
+                const rect = pupil.closest('.eye-bg').getBoundingClientRect();
+                const eyeX = rect.left + rect.width / 2;
+                const eyeY = rect.top + rect.height / 2;
+                const angle = Math.atan2(y - eyeY, x - eyeX);
+                const distance = Math.min(rect.width / 4, 8); 
+                const xMove = Math.cos(angle) * distance;
+                const yMove = Math.sin(angle) * distance;
+                pupil.style.transform = `translate(calc(-50% + ${xMove}px), calc(-50% + ${yMove}px))`;
+            });
+
+            // 2. حساب المسافة الدقيقة (Smart Proximity)
+            const distToYes = getDistanceToElement(x, y, yesBtn);
+            const distToNo = getDistanceToElement(x, y, noBtn);
+
+            // 3. المنطق (Thresholds)
+            // اقتراب من Yes
+            if (distToYes < 100) { 
+                bear.classList.add('happy');
+                bear.classList.remove('sad');
+                body.style.background = "var(--bg-happy)";
+            } 
+            // اقتراب من No
+            else if (distToNo < 100) { 
+                bear.classList.add('sad');
+                bear.classList.remove('happy');
+                body.style.background = "var(--bg-sad)";
+                
+                // هروب الزرار (Zone of Danger)
+                // وسعنا المنطقة شوية (60px) عشان يهرب بدري شوية وبنعومة
+                if (distToNo < 60) {
+                    moveNoBtn();
+                }
+            } 
+            // حالة محايدة
+            else {
+                bear.classList.remove('happy');
+                bear.classList.remove('sad');
+                body.style.background = "var(--bg-normal)";
+            }
+        }
+
+        // استخدام pointermove لدعم الماوس، التاتش، والقلم بدقة عالية
+        window.addEventListener('pointermove', (e) => {
+            updateLogic(e.clientX, e.clientY);
+        });
+
+        // دالة الهروب الذكية
+        const moveNoBtn = () => {
+            // تحويل الزر لـ Fixed عشان يتحرك في الشاشة كلها
+            noBtn.style.position = 'fixed';
+            
+            // أبعاد الشاشة الآمنة (مع هوامش)
+            const padding = 20;
+            const maxW = window.innerWidth - noBtn.offsetWidth - padding;
+            const maxH = window.innerHeight - noBtn.offsetHeight - padding;
+
+            let newX, newY;
+            let safetyCounter = 0;
+
+            // محاولة إيجاد مكان آمن (بعيد عن المؤشر الحالي)
+            // بنحاول 10 مرات نلاقي مكان عشوائي مش تحت صباعك
+            do {
+                newX = Math.random() * maxW + padding / 2;
+                newY = Math.random() * maxH + padding / 2;
+                
+                // التأكد ان القيم مش سالبة
+                newX = Math.max(padding, newX);
+                newY = Math.max(padding, newY);
+                
+                // بنحسب المسافة بين المكان الجديد المقترح وبين مؤشرك الحالي
+                const distToNewSpot = Math.sqrt(
+                    Math.pow(newX - cursorX, 2) + Math.pow(newY - cursorY, 2)
+                );
+
+                // لو المكان بعيد كفاية (اكتر من 150 بكسل) اقبله
+                if (distToNewSpot > 150) break;
+
+                safetyCounter++;
+            } while (safetyCounter < 10);
+
+            noBtn.style.left = newX + 'px';
+            noBtn.style.top = newY + 'px';
+            
+            // تغيير النص بشكل عشوائي
+            const phrases = ["Nope!", "Too slow!", "Try harder!", "Not here!", "Missed me!", "Oops!"];
+            noBtn.innerText = phrases[Math.floor(Math.random() * phrases.length)];
+        };
+
+        // أحداث إضافية لضمان عدم الضغط
+        noBtn.addEventListener('click', moveNoBtn);
+        noBtn.addEventListener('pointerdown', (e) => { 
+            e.preventDefault(); // منع الضغط
+            moveNoBtn(); 
+        });
+
+        // زر القبول
+        yesBtn.addEventListener('click', () => {
+            successOverlay.classList.add('show');
+            body.style.background = "var(--bg-happy)";
+            
+            // تأثيرات الاحتفال
+            const duration = 3000;
+            const end = Date.now() + duration;
+            (function frame() {
+                confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 } });
+                confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 } });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        });
+
+    </script>
+</body>
+</html>
+
+
 
         .eye-bg {
             position: absolute;
