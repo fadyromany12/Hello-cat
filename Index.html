@@ -3,448 +3,379 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Will You Be My Valentine?</title>
+    <title>Be My Valentine?</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Pacifico&display=swap');
 
         :root {
-            --bg-normal: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
-            --bg-happy: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
-            --bg-sad: linear-gradient(135deg, #2c3e50 0%, #4ca1af 100%);
+            --primary: #ff4d6d;
+            --bg-gradient: radial-gradient(circle at center, #ffe5ec 0%, #ffc2d1 100%);
         }
 
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
         body {
             margin: 0;
-            padding: 0;
-            height: 100dvh; /* Dynamic viewport height for mobile */
+            height: 100dvh;
+            overflow: hidden;
             display: flex;
             justify-content: center;
             align-items: center;
-            background: var(--bg-normal);
-            font-family: 'Quicksand', sans-serif;
-            overflow: hidden;
-            transition: background 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
-            touch-action: none;
+            background: var(--bg-gradient);
+            font-family: 'Fredoka', sans-serif;
+            touch-action: none; /* Critical for S-Pen/Touch */
             user-select: none;
         }
 
-        .wrapper {
+        .container {
             position: relative;
+            width: 100%;
+            max-width: 400px;
             display: flex;
             flex-direction: column;
             align-items: center;
+            perspective: 1000px;
+        }
+
+        /* --- CHARACTER (SVG Bear) --- */
+        .character-wrapper {
+            width: 220px;
+            height: 200px;
+            z-index: 10;
+            margin-bottom: -30px;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1));
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #bear-svg {
             width: 100%;
             height: 100%;
-            justify-content: center;
+            overflow: visible;
         }
 
-        /* BEAR STYLES */
-        .bear-container {
-            position: relative;
-            width: 200px;
-            height: 180px;
-            margin-bottom: -45px;
-            z-index: 2;
-            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        /* Expressions visibility */
+        .expression { display: none; }
+        .expression.active { display: block; }
+        
+        /* Eye animation */
+        .pupil { transition: transform 0.1s; }
+        
+        /* Blush animation */
+        .blush { opacity: 0; transition: opacity 0.3s; }
+        .show-blush .blush { opacity: 0.6; }
+
+        /* Tears animation */
+        .tear { opacity: 0; transform: translateY(-10px); }
+        .show-tears .tear { 
+            opacity: 1; 
+            animation: tearDrop 1s infinite linear;
+        }
+        @keyframes tearDrop {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(20px); opacity: 0; }
         }
 
-        .ear {
-            position: absolute;
-            top: 20px;
-            width: 50px;
-            height: 50px;
-            background: #d4a373;
-            border-radius: 50%;
-            border: 4px solid #6b4c35;
-            transition: transform 0.3s;
-        }
-        .ear.left { left: 10px; }
-        .ear.right { right: 10px; }
-
-        .face {
-            position: absolute;
-            width: 160px;
-            height: 140px;
-            background: #faedcd;
-            border-radius: 50% 50% 45% 45%;
-            left: 20px;
-            top: 20px;
-            border: 4px solid #6b4c35;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-            transition: all 0.3s ease;
-        }
-
-        .eye-bg {
-            position: absolute;
-            top: 45px;
-            width: 35px;
-            height: 35px;
-            background: white;
-            border-radius: 50%;
-            border: 2px solid #6b4c35;
-            overflow: hidden;
-            transition: all 0.3s;
-        }
-        .eye-bg.left { left: 35px; }
-        .eye-bg.right { right: 35px; }
-
-        .pupil {
-            position: absolute;
-            width: 14px;
-            height: 14px;
-            background: #000;
-            border-radius: 50%;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            transition: width 0.2s, height 0.2s;
-            pointer-events: none;
-            will-change: transform;
-        }
-        .pupil::after {
-            content: '';
-            position: absolute;
-            width: 6px;
-            height: 6px;
-            background: white;
-            border-radius: 50%;
-            top: 2px; left: 2px;
-        }
-
-        .muzzle {
-            position: absolute;
-            bottom: 25px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 70px;
-            height: 50px;
-            background: white;
-            border-radius: 40%;
-            border: 1px solid #e0e0e0;
-        }
-
-        .nose {
-            position: absolute;
-            top: 10px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 20px;
-            height: 15px;
-            background: #6b4c35;
-            border-radius: 40% 40% 50% 50%;
-        }
-
-        .mouth {
-            position: absolute;
-            bottom: 10px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 30px;
-            height: 10px;
-            border-bottom: 3px solid #6b4c35;
-            border-radius: 0 0 20px 20px;
-            transition: 0.3s;
-        }
-
-        .cheeks {
-            position: absolute;
-            top: 65px;
-            width: 20px;
-            height: 10px;
-            background: #ffadad;
-            border-radius: 50%;
-            opacity: 0;
-            transition: 0.3s;
-        }
-        .cheeks.left { left: 25px; }
-        .cheeks.right { right: 25px; }
-
-        .tears {
-            position: absolute;
-            top: 55px;
-            width: 10px;
-            height: 10px;
-            background: #3498db;
-            border-radius: 50% 50% 0 50%;
-            transform: rotate(45deg);
-            opacity: 0;
-            transition: 0.3s;
-        }
-        .tears.left { left: 30px; }
-        .tears.right { right: 30px; }
-
-        /* Bear States */
-        .bear-container.happy .cheeks { opacity: 1; transform: scale(1.3); }
-        .bear-container.happy .mouth { 
-            border-radius: 0 0 25px 25px; 
-            height: 15px; width: 35px;
-            border-color: #ff4d6d;
-        }
-        .bear-container.happy .pupil { width: 18px; height: 18px; }
-        .bear-container.happy .ear { transform: translateY(-5px); }
-
-        .bear-container.sad .mouth {
-            border-bottom: none;
-            border-top: 3px solid #6b4c35;
-            border-radius: 20px 20px 0 0;
-            bottom: 5px;
-        }
-        .bear-container.sad .eye-bg {
-            border-top: 10px solid #6b4c35; 
-            height: 28px;
-        }
-        .bear-container.sad .face { transform: translateY(8px); }
-        .bear-container.sad .ear { transform: rotate(20deg); }
-        .bear-container.sad .ear.left { transform: rotate(-20deg); }
-        .bear-container.sad .tears { opacity: 1; animation: cry 1.2s infinite; }
-
-        @keyframes cry {
-            0% { transform: translateY(0) rotate(45deg); opacity: 1; }
-            100% { transform: translateY(20px) rotate(45deg); opacity: 0; }
-        }
-
-        /* Card Styles */
-        .card {
-            background: rgba(255, 255, 255, 0.65);
-            backdrop-filter: blur(25px);
-            -webkit-backdrop-filter: blur(25px);
-            padding: 30px 20px;
-            border-radius: 35px;
+        /* --- CARD DESIGN --- */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 40px 20px;
+            width: 90%;
             text-align: center;
-            box-shadow: 0 15px 45px rgba(0,0,0,0.15);
-            border: 2px solid rgba(255, 255, 255, 0.8);
-            width: 85%;
-            max-width: 360px;
-            z-index: 1;
+            box-shadow: 
+                0 20px 50px rgba(0,0,0,0.1),
+                inset 0 0 0 1px rgba(255,255,255,0.8);
+            transform-style: preserve-3d;
+            transition: transform 0.1s;
         }
 
         h1 {
             font-family: 'Pacifico', cursive;
-            color: #d63384;
-            font-size: 2rem;
-            margin: 0 0 25px 0;
-            text-shadow: 2px 2px 0px rgba(255,255,255,0.6);
-            line-height: 1.3;
+            color: var(--primary);
+            font-size: 2.2rem;
+            margin: 0 0 30px 0;
+            text-shadow: 2px 2px 0px rgba(255,255,255,1);
         }
 
-        .btn-group {
+        .actions {
             display: flex;
             justify-content: center;
-            gap: 15px;
-            margin-top: 10px;
-            min-height: 60px;
-            position: relative; 
+            gap: 20px;
+            position: relative;
+            height: 60px; /* Space for buttons */
         }
 
-        button {
-            padding: 14px 30px;
-            font-size: 1.1rem;
-            border: none;
+        .btn {
+            padding: 12px 32px;
             border-radius: 50px;
+            border: none;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 600;
             cursor: pointer;
-            font-family: 'Quicksand', sans-serif;
-            font-weight: 700;
-            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            white-space: nowrap;
-            z-index: 10;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 20;
         }
 
-        #yesBtn {
-            background: linear-gradient(45deg, #11998e, #38ef7d);
+        .btn-yes {
+            background: #2ecc71;
             color: white;
+            box-shadow: 0 4px 0 #27ae60;
         }
-        #yesBtn:hover { transform: scale(1.1); box-shadow: 0 8px 20px rgba(56, 239, 125, 0.4); }
+        .btn-yes:active { transform: translateY(4px); box-shadow: none; }
 
-        #noBtn {
-            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+        .btn-no {
+            background: #ff4757;
             color: white;
-            position: relative; 
-            transition: left 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), 
-                        top 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 4px 0 #e84118;
+            position: absolute; /* Allows free movement */
+            transition: transform 0.1s linear; /* Smooth physics movement */
         }
 
-        /* Success Overlay */
-        .success-overlay {
+        /* --- SUCCESS OVERLAY --- */
+        .overlay {
             position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
+            inset: 0;
             background: rgba(255,255,255,0.95);
+            z-index: 100;
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
-            flex-direction: column;
-            z-index: 100;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.6s ease;
+            transition: opacity 0.5s;
         }
-        .success-overlay.show { opacity: 1; pointer-events: all; }
-        .success-overlay img { border-radius: 20px; width: 85%; max-width: 320px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
-        .success-overlay h2 { font-family: 'Pacifico'; color: #ff4d6d; font-size: 2.5rem; margin-top: 20px; text-align: center; }
+        .overlay.visible { opacity: 1; pointer-events: all; }
+        
+        .cat-img {
+            width: 250px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 77, 109, 0.3);
+            margin-bottom: 20px;
+        }
     </style>
 </head>
 <body>
 
-    <div class="wrapper">
-        <div class="bear-container" id="bear">
-            <div class="ear left"></div>
-            <div class="ear right"></div>
-            <div class="face">
-                <div class="eye-bg left"><div class="pupil"></div></div>
-                <div class="eye-bg right"><div class="pupil"></div></div>
-                <div class="cheeks left"></div>
-                <div class="cheeks right"></div>
-                <div class="tears left"></div>
-                <div class="tears right"></div>
-                <div class="muzzle">
-                    <div class="nose"></div>
-                    <div class="mouth"></div>
-                </div>
-            </div>
+    <div class="container">
+        <!-- SVG BEAR CHARACTER -->
+        <div class="character-wrapper" id="bear">
+            <svg id="bear-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <!-- Ears -->
+                <circle cx="40" cy="50" r="25" fill="#D4A373" stroke="#6B4C35" stroke-width="4"/>
+                <circle cx="160" cy="50" r="25" fill="#D4A373" stroke="#6B4C35" stroke-width="4"/>
+                <circle cx="40" cy="50" r="12" fill="#6B4C35" opacity="0.3"/>
+                <circle cx="160" cy="50" r="12" fill="#6B4C35" opacity="0.3"/>
+                
+                <!-- Face Base -->
+                <ellipse cx="100" cy="110" rx="90" ry="80" fill="#FAEDCD" stroke="#6B4C35" stroke-width="4"/>
+                
+                <!-- Muzzle -->
+                <ellipse cx="100" cy="130" rx="35" ry="25" fill="#FFF" />
+                <path d="M90,125 Q100,120 110,125" fill="none" stroke="#6B4C35" stroke-width="2" stroke-linecap="round"/>
+                <ellipse cx="100" cy="118" rx="10" ry="7" fill="#6B4C35" />
+
+                <!-- Cheeks (Blush) -->
+                <circle class="blush" cx="40" cy="120" r="12" fill="#FFADAD" />
+                <circle class="blush" cx="160" cy="120" r="12" fill="#FFADAD" />
+
+                <!-- Expressions Groups -->
+                
+                <!-- 1. NEUTRAL EYES -->
+                <g id="eyes-neutral" class="expression active">
+                    <circle cx="70" cy="90" r="10" fill="#333"/>
+                    <circle cx="130" cy="90" r="10" fill="#333"/>
+                    <circle cx="73" cy="87" r="3" fill="#FFF"/>
+                    <circle cx="133" cy="87" r="3" fill="#FFF"/>
+                </g>
+
+                <!-- 2. HAPPY EYES (Archs) -->
+                <g id="eyes-happy" class="expression">
+                    <path d="M60,95 Q70,80 80,95" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M120,95 Q130,80 140,95" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+                </g>
+
+                <!-- 3. SAD/SHOCKED EYES -->
+                <g id="eyes-sad" class="expression">
+                    <circle cx="70" cy="95" r="12" fill="#333"/>
+                    <circle cx="130" cy="95" r="12" fill="#333"/>
+                    <circle cx="70" cy="90" r="4" fill="#FFF"/>
+                    <circle cx="130" cy="90" r="4" fill="#FFF"/>
+                    <!-- Eyebrows -->
+                    <path d="M60,75 Q70,70 80,80" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M120,80 Q130,70 140,75" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Tears -->
+                    <circle class="tear" cx="65" cy="110" r="3" fill="#74C0FC"/>
+                    <circle class="tear" cx="135" cy="110" r="3" fill="#74C0FC"/>
+                </g>
+
+                <!-- Mouths -->
+                <g id="mouth-neutral" class="expression active">
+                    <path d="M90,135 Q100,145 110,135" fill="none" stroke="#6B4C35" stroke-width="3" stroke-linecap="round"/>
+                </g>
+                <g id="mouth-happy" class="expression">
+                    <path d="M85,135 Q100,155 115,135" fill="none" stroke="#6B4C35" stroke-width="3" stroke-linecap="round"/>
+                </g>
+                <g id="mouth-sad" class="expression">
+                    <path d="M92,142 Q100,135 108,142" fill="none" stroke="#6B4C35" stroke-width="3" stroke-linecap="round"/>
+                </g>
+            </svg>
         </div>
 
-        <div class="card">
-            <h1>Will you be my Valentine? 🌹</h1>
-            <div class="btn-group">
-                <button id="yesBtn">Yes! 💖</button>
-                <button id="noBtn">No 💔</button>
+        <div class="glass-card">
+            <h1>Will you be my Valentine? 💖</h1>
+            
+            <div class="actions" id="actionsArea">
+                <button class="btn btn-yes" id="yesBtn">Yes! 😍</button>
+                <button class="btn btn-no" id="noBtn">No 😢</button>
             </div>
         </div>
     </div>
 
-    <div class="success-overlay" id="successOverlay">
-        <img src="https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif" alt="Happy Dance">
-        <h2>Yay! I Love You! ❤️</h2>
+    <!-- SUCCESS SCREEN -->
+    <div class="overlay" id="successOverlay">
+        <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3d6bXF4eHd5eHd5eHd5eHd5eHd5eHd5eHd5eHd5/MDJ9E7IbP8a93uJg1P/giphy.gif" class="cat-img" alt="Happy Cat">
+        <h1 style="font-size: 3rem;">YAAAY! I knew it! ❤️</h1>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script>
-        const bear = document.getElementById('bear');
-        const pupils = document.querySelectorAll('.pupil');
-        const yesBtn = document.getElementById('yesBtn');
+        // DOM Elements
         const noBtn = document.getElementById('noBtn');
-        const body = document.body;
-        const successOverlay = document.getElementById('successOverlay');
+        const yesBtn = document.getElementById('yesBtn');
+        const bearSvg = document.getElementById('bear-svg');
+        const overlay = document.getElementById('successOverlay');
+        const actionsArea = document.getElementById('actionsArea');
 
-        let cursorX = window.innerWidth / 2;
-        let cursorY = window.innerHeight / 2;
-
-        // Accurate distance calculation to button edge
-        function getDistanceToElement(x, y, element) {
-            const rect = element.getBoundingClientRect();
-            const dx = Math.max(rect.left - x, 0, x - rect.right);
-            const dy = Math.max(rect.top - y, 0, y - rect.bottom);
-            return Math.sqrt(dx * dx + dy * dy);
-        }
-
-        function updateLogic(x, y) {
-            cursorX = x;
-            cursorY = y;
-
-            // Eye Tracking
-            pupils.forEach(pupil => {
-                const rect = pupil.closest('.eye-bg').getBoundingClientRect();
-                const eyeX = rect.left + rect.width / 2;
-                const eyeY = rect.top + rect.height / 2;
-                const angle = Math.atan2(y - eyeY, x - eyeX);
-                const distance = Math.min(rect.width / 4, 8); 
-                const xMove = Math.cos(angle) * distance;
-                const yMove = Math.sin(angle) * distance;
-                pupil.style.transform = `translate(calc(-50% + ${xMove}px), calc(-50% + ${yMove}px))`;
-            });
-
-            // Proximity Logic
-            const distToYes = getDistanceToElement(x, y, yesBtn);
-            const distToNo = getDistanceToElement(x, y, noBtn);
-
-            if (distToYes < 100) { 
-                bear.classList.add('happy');
-                bear.classList.remove('sad');
-                body.style.background = "var(--bg-happy)";
-            } 
-            else if (distToNo < 100) { 
-                bear.classList.add('sad');
-                bear.classList.remove('happy');
-                body.style.background = "var(--bg-sad)";
-                
-                // Trigger flee earlier (80px) for better responsiveness
-                if (distToNo < 80) {
-                    moveNoBtn();
-                }
-            } 
-            else {
-                bear.classList.remove('happy');
-                bear.classList.remove('sad');
-                body.style.background = "var(--bg-normal)";
+        // Physics Variables for Smooth "No" Button
+        let noBtnPos = { x: 0, y: 0 }; // Relative to its initial position
+        let cursor = { x: -1000, y: -1000 }; // Pointer position
+        
+        // Initial setup
+        // We set the No button to absolute within the relative container AFTER layout load
+        // to keep it initially centered with flexbox, then detach it for physics.
+        // Actually, cleaner way: Keep it relative but use transform translate.
+        
+        // Expression Management
+        function setExpression(type) {
+            // Hide all
+            document.querySelectorAll('.expression').forEach(el => el.classList.remove('active'));
+            document.getElementById('bear').classList.remove('show-blush', 'show-tears');
+            
+            // Show specific
+            if(type === 'neutral') {
+                document.getElementById('eyes-neutral').classList.add('active');
+                document.getElementById('mouth-neutral').classList.add('active');
+            } else if(type === 'happy') {
+                document.getElementById('eyes-happy').classList.add('active');
+                document.getElementById('mouth-happy').classList.add('active');
+                document.getElementById('bear').classList.add('show-blush');
+            } else if(type === 'sad') {
+                document.getElementById('eyes-sad').classList.add('active');
+                document.getElementById('mouth-sad').classList.add('active');
+                document.getElementById('bear').classList.add('show-tears');
             }
         }
 
-        // Handles Touch, Mouse, and Pen (S-Pen)
+        // --- CORE POINTER TRACKING (S-PEN / TOUCH / MOUSE) ---
+        // 'pointermove' captures S-Pen hover and Mouse. 
+        // We attach to window to track everywhere.
         window.addEventListener('pointermove', (e) => {
-            updateLogic(e.clientX, e.clientY);
+            cursor.x = e.clientX;
+            cursor.y = e.clientY;
         });
+        
+        // Fallback for touches that might not fire pointermove until down
+        window.addEventListener('touchmove', (e) => {
+            cursor.x = e.touches[0].clientX;
+            cursor.y = e.touches[0].clientY;
+        }, { passive: false });
 
-        // Smart Flee Logic
-        const moveNoBtn = () => {
-            noBtn.style.position = 'fixed';
+        // --- GAME LOOP (PHYSICS) ---
+        function update() {
+            const noRect = noBtn.getBoundingClientRect();
+            const yesRect = yesBtn.getBoundingClientRect();
             
-            const padding = 20;
-            const maxW = window.innerWidth - noBtn.offsetWidth - padding;
-            const maxH = window.innerHeight - noBtn.offsetHeight - padding;
-
-            let newX, newY;
-            let safetyCounter = 0;
-
-            // Find a safe spot away from current cursor
-            do {
-                newX = Math.random() * maxW + padding / 2;
-                newY = Math.random() * maxH + padding / 2;
-                
-                newX = Math.max(padding, newX);
-                newY = Math.max(padding, newY);
-                
-                const distToNewSpot = Math.sqrt(
-                    Math.pow(newX - cursorX, 2) + Math.pow(newY - cursorY, 2)
-                );
-
-                if (distToNewSpot > 150) break;
-
-                safetyCounter++;
-            } while (safetyCounter < 15);
-
-            noBtn.style.left = newX + 'px';
-            noBtn.style.top = newY + 'px';
+            // Button Center
+            const noCX = noRect.left + noRect.width / 2;
+            const noCY = noRect.top + noRect.height / 2;
             
-            const phrases = ["Nope!", "Too slow!", "Try harder!", "Not here!", "Missed me!", "Oops!"];
-            noBtn.innerText = phrases[Math.floor(Math.random() * phrases.length)];
-        };
+            // Distance to cursor
+            const dist = Math.hypot(cursor.x - noCX, cursor.y - noCY);
+            
+            // 1. BEAR REACTIONS
+            const yesDist = Math.hypot(cursor.x - (yesRect.left + yesRect.width/2), cursor.y - (yesRect.top + yesRect.height/2));
+            
+            if (yesDist < 100) {
+                setExpression('happy');
+            } else if (dist < 150) {
+                setExpression('sad');
+            } else {
+                setExpression('neutral');
+            }
 
-        // Safety listeners
-        noBtn.addEventListener('click', moveNoBtn);
-        noBtn.addEventListener('pointerdown', (e) => { 
-            e.preventDefault(); 
-            moveNoBtn(); 
-        });
+            // 2. BUTTON REPULSION PHYSICS (The "Smart" Movement)
+            // Trigger radius: 120px
+            if (dist < 120) {
+                // Calculate vector away from cursor
+                let dx = noCX - cursor.x;
+                let dy = noCY - cursor.y;
+                
+                // Normalize and Apply Force
+                // The closer the cursor, the stronger the push
+                const force = (120 - dist) / 120; 
+                const speed = 15; // Max speed per frame
+                
+                noBtnPos.x += (dx / dist) * speed * force * 4; // Multiplier for snappiness
+                noBtnPos.y += (dy / dist) * speed * force * 4;
+            }
 
+            // 3. BOUNDARIES (Keep inside screen)
+            // Convert current translation to screen coordinates relative to initial spot
+            // Simple approach: Clamp the translation values
+            const maxDispX = window.innerWidth / 2 - 60;
+            const maxDispY = window.innerHeight / 2 - 60;
+            
+            // Soft damping to return to center if far away? 
+            // Nah, let's just clamp hard edges so it doesn't disappear.
+            if (noBtnPos.x > maxDispX) noBtnPos.x = maxDispX;
+            if (noBtnPos.x < -maxDispX) noBtnPos.x = -maxDispX;
+            if (noBtnPos.y > maxDispY) noBtnPos.y = maxDispY;
+            if (noBtnPos.y < -maxDispY) noBtnPos.y = -maxDispY;
+
+            // Apply Transform
+            noBtn.style.transform = `translate(${noBtnPos.x}px, ${noBtnPos.y}px)`;
+
+            requestAnimationFrame(update);
+        }
+
+        requestAnimationFrame(update);
+
+        // --- CLICK EVENTS ---
         yesBtn.addEventListener('click', () => {
-            successOverlay.classList.add('show');
-            body.style.background = "var(--bg-happy)";
-            
-            const duration = 3000;
-            const end = Date.now() + duration;
-            (function frame() {
-                confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 } });
-                confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 } });
-                if (Date.now() < end) requestAnimationFrame(frame);
-            }());
+            overlay.classList.add('visible');
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+        });
+
+        // Fail safe: If they somehow click No, move it instantly
+        noBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault(); // Prevent click
+            // Jump Randomly
+            noBtnPos.x = (Math.random() - 0.5) * 300;
+            noBtnPos.y = (Math.random() - 0.5) * 300;
         });
 
     </script>
 </body>
 </html>
+
 
