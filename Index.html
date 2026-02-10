@@ -1,440 +1,565 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Be My Valentine?</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Varela+Round&family=Pacifico&display=swap');
-
-        :root {
-            --bg-neutral: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
-            --bg-happy: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
-            --bg-sad: linear-gradient(135deg, #2b5876 0%, #4e4376 100%);
-            --primary: #ff4d6d;
-        }
-
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-        body {
-            margin: 0;
-            padding: 0;
-            height: 100dvh;
-            overflow: hidden;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: var(--bg-neutral);
-            font-family: 'Varela Round', sans-serif;
-            transition: background 0.8s ease;
-            touch-action: none;
-            cursor: none; /* إخفاء الماوس العادي لاستخدام المؤشر الخاص بنا */
-        }
-
-        /* --- مؤشر مخصص (Custom Cursor) --- */
-        #custom-cursor {
-            position: fixed;
-            top: 0; left: 0;
-            width: 20px; height: 20px;
-            background: rgba(255, 77, 109, 0.8);
-            border-radius: 50%;
-            pointer-events: none;
-            z-index: 9999;
-            transform: translate(-50%, -50%);
-            box-shadow: 0 0 15px rgba(255, 77, 109, 0.6);
-            transition: width 0.2s, height 0.2s;
-            mix-blend-mode: multiply;
-        }
-        #custom-cursor::after {
-            content: '❤️';
-            font-size: 12px;
-            position: absolute;
-            top: -15px; left: 15px;
-        }
-
-        .container {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            width: 100%;
-            height: 100%;
-            justify-content: center;
-        }
-
-        /* --- الدبدوب الكيوت (CSS Pure) --- */
-        .bear {
-            position: relative;
-            width: 180px;
-            height: 160px;
-            margin-bottom: -40px; /* يطل من خلف الكارت */
-            z-index: 1;
-            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        .head {
-            position: absolute;
-            width: 100%; height: 100%;
-            background: #e4c19c;
-            border-radius: 50% 50% 45% 45%;
-            border: 4px solid #5d4037;
-            box-shadow: inset -10px -10px 0 rgba(0,0,0,0.05);
-            overflow: hidden; /* عشان العيون متطلعش برا */
-        }
-
-        .ear {
-            position: absolute;
-            top: 5px;
-            width: 50px; height: 50px;
-            background: #e4c19c;
-            border: 4px solid #5d4037;
-            border-radius: 50%;
-            z-index: -1;
-        }
-        .ear.left { left: 5px; }
-        .ear.right { right: 5px; }
-
-        .face-features {
-            position: relative;
-            top: 40px;
-            height: 100px;
-        }
-
-        .eye {
-            position: absolute;
-            top: 10px;
-            width: 30px; height: 30px;
-            background: white;
-            border: 3px solid #5d4037;
-            border-radius: 50%;
-            overflow: hidden;
-        }
-        .eye.left { left: 40px; }
-        .eye.right { right: 40px; }
-
-        .pupil {
-            position: absolute;
-            width: 12px; height: 12px;
-            background: #333;
-            border-radius: 50%;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-        }
-
-        .muzzle {
-            position: absolute;
-            bottom: 20px; left: 50%;
-            transform: translateX(-50%);
-            width: 60px; height: 45px;
-            background: white;
-            border-radius: 40%;
-            border: 2px solid #e4e4e4;
-        }
-        .nose {
-            position: absolute;
-            top: 10px; left: 50%;
-            transform: translateX(-50%);
-            width: 18px; height: 12px;
-            background: #5d4037;
-            border-radius: 10px;
-        }
-        .mouth {
-            position: absolute;
-            bottom: 10px; left: 50%;
-            transform: translateX(-50%);
-            width: 20px; height: 10px;
-            border-bottom: 3px solid #5d4037;
-            border-radius: 0 0 10px 10px;
-            transition: 0.3s;
-        }
-
-        .blush {
-            position: absolute;
-            top: 45px;
-            width: 25px; height: 15px;
-            background: #ffb7b2;
-            border-radius: 50%;
-            opacity: 0;
-            transition: 0.3s;
-        }
-        .blush.left { left: 25px; }
-        .blush.right { right: 25px; }
-
-        /* الأيادي (Paws) */
-        .paw {
-            position: absolute;
-            bottom: -10px;
-            width: 40px; height: 40px;
-            background: #e4c19c;
-            border: 4px solid #5d4037;
-            border-radius: 50%;
-            z-index: 10;
-            transition: transform 0.3s ease;
-        }
-        .paw.left { left: -10px; transform: rotate(-20deg); }
-        .paw.right { right: -10px; transform: rotate(20deg); }
-
-        /* --- حالات الدبدوب (Feelings) --- */
-        
-        /* سعيد */
-        .bear.happy .blush { opacity: 1; }
-        .bear.happy .mouth { 
-            width: 30px; height: 15px; 
-            border-radius: 0 0 20px 20px; 
-            border-color: #ff4d6d;
-        }
-        .bear.happy .paw.left { transform: translateY(-20px) rotate(-40deg); } /* يرفع يده */
-        .bear.happy .paw.right { transform: translateY(-20px) rotate(40deg); }
-
-        /* حزين / خائف */
-        .bear.sad .mouth {
-            border-bottom: none;
-            border-top: 3px solid #5d4037;
-            border-radius: 10px 10px 0 0;
-            bottom: 5px;
-        }
-        .bear.sad .head { transform: translateY(10px); }
-        .bear.sad .paw.left { transform: translate(40px, -60px); } /* يغطي عينه اليسرى */
-        .bear.sad .paw.right { transform: translate(-40px, -60px); } /* يغطي عينه اليمنى */
-
-        /* --- الكارت --- */
-        .card {
-            position: relative;
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(20px);
-            padding: 30px 20px;
-            border-radius: 30px;
-            width: 85%;
-            max-width: 350px;
-            text-align: center;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
-            border: 2px solid white;
-            z-index: 5;
-        }
-
-        h1 {
-            font-family: 'Pacifico', cursive;
-            color: var(--primary);
-            font-size: 2rem;
-            margin: 0 0 25px 0;
-        }
-
-        .btn-container {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            min-height: 60px; /* يحفظ المكان */
-        }
-
-        button {
-            padding: 12px 30px;
-            font-size: 1.1rem;
-            font-family: 'Varela Round', sans-serif;
-            font-weight: bold;
-            border: none;
-            border-radius: 50px;
-            cursor: pointer;
-            transition: 0.2s;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            position: relative; /* Default state */
-            z-index: 20;
-        }
-
-        #yesBtn {
-            background: #2ecc71;
-            color: white;
-        }
-        #yesBtn:hover { transform: scale(1.1); background: #27ae60; }
-
-        #noBtn {
-            background: #ff6b6b;
-            color: white;
-            transition: left 0.4s ease, top 0.4s ease; /* حركة ناعمة جداً */
-        }
-
-        /* --- Overlay --- */
-        .success-overlay {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(255,255,255,0.95);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-            z-index: 1000;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.5s;
-        }
-        .success-overlay.visible { opacity: 1; pointer-events: all; }
-        .success-overlay img { width: 280px; border-radius: 20px; margin-bottom: 20px; }
-        .success-overlay h2 { font-family: 'Pacifico'; color: var(--primary); font-size: 2.5rem; }
-
-    </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Valentine's Proposal — Interactive</title>
+<!-- Canvas Confetti CDN -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+  :root{
+    --bg-1: #ffe7f0;
+    --bg-2: #e6f3ff;
+    --bg-3: #ffffff;
+    --card-w: 92vmin;
+    --card-h: 64vmin;
+    --accent: #ff6b9a;
+    --glass-bg: rgba(255,255,255,0.12);
+    --glass-border: rgba(255,255,255,0.4);
+  }
+  html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+  /* hide system cursor - required by spec. */
+  body{cursor:none; -webkit-user-select:none; -ms-user-select:none; user-select:none;
+       background: radial-gradient(circle at 20% 20%, var(--bg-1), transparent 20%),
+                   radial-gradient(circle at 80% 80%, var(--bg-2), transparent 25%),
+                   var(--bg-3);
+       transition: background 700ms ease, --bg-1 700ms linear, --bg-2 700ms linear;
+       display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  /* center glass card */
+  .card {
+    width: min(var(--card-w), 900px);
+    height: min(var(--card-h), 620px);
+    border-radius: 20px;
+    backdrop-filter: blur(10px) saturate(120%);
+    -webkit-backdrop-filter: blur(10px) saturate(120%);
+    background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.04));
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 8px 30px rgba(16,24,40,0.18);
+    position:relative;
+    overflow: visible;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding-top: 120px; /* for bear peeking */
+    transition: transform 350ms ease;
+  }
+  .card-inner{
+    padding: 28px;
+    text-align:center;
+    color:#0b1220;
+    width:100%;
+  }
+  h1{margin:8px 0 6px;font-size:clamp(20px,3.2vmin,32px);letter-spacing:0.6px;}
+  p.lead{margin:0 0 18px;color:rgba(11,18,32,0.72);font-size:clamp(14px,2vmin,18px);}
+  /* Buttons row */
+  .actions{position:relative;display:flex;gap:20px;justify-content:center;align-items:center;margin-top:8px;height:120px;}
+  .btn{
+    user-select:none;
+    -webkit-user-select:none;
+    padding:14px 28px;
+    border-radius:14px;
+    border: none;
+    font-weight:700;
+    font-size:16px;
+    cursor: none; /* hide default; we'll show custom cursor */
+    transform-origin:center;
+    transition: transform 180ms cubic-bezier(.2,.9,.3,1), box-shadow 180ms;
+    box-shadow: 0 6px 18px rgba(11,18,32,0.12);
+  }
+  .btn-yes{
+    background: linear-gradient(135deg,#ff9cb3, #ff6b9a);
+    color:white;
+  }
+  .btn-no{
+    background: linear-gradient(135deg,#ffffff,#ffeef3);
+    color:#7b3a48;
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform: translate(-50%,-50%);
+    width:140px;
+    height:54px;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow: 0 8px 30px rgba(123,58,72,0.08);
+  }
+  /* custom floating heart cursor */
+  .cursor {
+    position:fixed;
+    z-index:9999;
+    pointer-events:none;
+    width:44px;height:44px;border-radius:50%;
+    transform:translate(-50%,-50%) scale(1);
+    transition: transform 140ms ease;
+    will-change: transform, opacity, left, top;
+  }
+  .cursor .heart{
+    width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+    filter:drop-shadow(0 6px 14px rgba(255,107,154,0.26));
+    transform:rotate(-20deg);
+  }
+  .heart-svg{width:34px;height:34px;display:block;}
+  /* Mood states for bear via classes on .card */
+  .mood-happy{ --bg-1: #fff0f4; --bg-2: #ffe6f0; --bg-3: #fff7fb; }
+  .mood-sad{ --bg-1: #e6eef9; --bg-2: #dfeaff; --bg-3: #f2f6fb; filter:grayscale(0.02); }
+  /* bear styling (container above card top) */
+  .bear-wrap{position:absolute;top:-36px;left:50%;transform:translateX(-50%);width:320px;pointer-events:none;z-index:5}
+  svg.bear{width:100%;height:auto;overflow:visible;display:block}
+  /* small emotive transitions */
+  .pupil{ transition: cx 120ms linear, cy 120ms linear; }
+  .paw{ transition: transform 360ms cubic-bezier(.2,.9,.3,1); transform-origin:center bottom; }
+  .blush{ transition: opacity 300ms ease, transform 300ms ease; transform-origin:center; }
+  /* eyes cover animation */
+  .cover-eyes .left-paw { transform: translate(-18px,-34px) rotate(-12deg); }
+  .cover-eyes .right-paw { transform: translate(18px,-34px) rotate(12deg); }
+  .happy .left-paw { transform: translate(-6px,-6px) rotate(-6deg); }
+  .happy .right-paw { transform: translate(6px,-6px) rotate(6deg); }
+  /* tears */
+  .tear{opacity:0;transition:opacity 260ms ease, transform 300ms ease;}
+  .sad .tear{opacity:1;transform:translateY(6px);}
+  /* overlay after Yes */
+  .overlay{
+    position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg, rgba(7,10,15,0.2), rgba(7,10,15,0.4));
+    z-index:9998;backdrop-filter: blur(6px);
+    opacity:0;pointer-events:none;transition:opacity 260ms ease;
+  }
+  .overlay.show{opacity:1;pointer-events:auto;}
+  .popup{background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.98)); padding:28px;border-radius:18px; text-align:center; width:min(90%,520px);box-shadow:0 20px 60px rgba(10,12,20,0.26)}
+  .popup h2{margin:0 0 10px}
+  .popup img{max-width:320px;border-radius:12px;display:block;margin:12px auto 0}
+  /* responsive */
+  @media (max-width:520px){
+    .card{padding-top:96px;}
+    .bear-wrap{width:220px}
+    .btn-no{width:120px;height:48px}
+    .cursor{width:36px;height:36px}
+  }
+</style>
 </head>
 <body>
-
-    <div id="custom-cursor"></div>
-
-    <div class="container">
-        <!-- الدبدوب -->
-        <div class="bear" id="bear">
-            <div class="ear left"></div>
-            <div class="ear right"></div>
-            <div class="head">
-                <div class="face-features">
-                    <div class="eye left"><div class="pupil"></div></div>
-                    <div class="eye right"><div class="pupil"></div></div>
-                    <div class="blush left"></div>
-                    <div class="blush right"></div>
-                    <div class="muzzle">
-                        <div class="nose"></div>
-                        <div class="mouth"></div>
-                    </div>
-                </div>
-            </div>
-            <!-- الأيادي -->
-            <div class="paw left"></div>
-            <div class="paw right"></div>
-        </div>
-
-        <!-- الكارت -->
-        <div class="card">
-            <h1>Will you be my Valentine? 💌</h1>
-            <div class="btn-container">
-                <button id="yesBtn">Yes! 💖</button>
-                <button id="noBtn">No 💔</button>
-            </div>
-        </div>
+  <div class="card" id="card">
+    <!-- Bear SVG peeking -->
+    <div class="bear-wrap" aria-hidden="true">
+      <svg class="bear" viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+        <!-- ears -->
+        <g id="bear-body" transform="translate(30,10)">
+          <ellipse cx="120" cy="48" rx="56" ry="40" fill="#eab6b8"/>
+          <ellipse cx="18" cy="26" rx="26" ry="24" fill="#eab6b8"/>
+          <ellipse cx="220" cy="26" rx="26" ry="24" fill="#eab6b8"/>
+          <!-- head -->
+          <ellipse cx="120" cy="90" rx="96" ry="74" fill="#ffd7db" stroke="#e59aa1" stroke-width="2"/>
+          <!-- eyes group -->
+          <g id="eyes">
+            <ellipse cx="84" cy="84" rx="18" ry="14" fill="#fff" />
+            <ellipse cx="156" cy="84" rx="18" ry="14" fill="#fff" />
+            <!-- pupils -->
+            <circle id="pupilL" class="pupil" cx="84" cy="84" r="7" fill="#1b1f2a"/>
+            <circle id="pupilR" class="pupil" cx="156" cy="84" r="7" fill="#1b1f2a"/>
+          </g>
+          <!-- nose & mouth -->
+          <ellipse cx="120" cy="106" rx="12" ry="8" fill="#4b2b30"/>
+          <path d="M112 114 q8 8 16 0" stroke="#4b2b30" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <!-- blush -->
+          <g class="blush left-blush" transform="translate(56,96)">
+            <circle cx="0" cy="0" r="10" fill="#ff8aa7" opacity="0.4"/>
+          </g>
+          <g class="blush right-blush" transform="translate(206,96)">
+            <circle cx="0" cy="0" r="10" fill="#ff8aa7" opacity="0.4"/>
+          </g>
+          <!-- paws -->
+          <g class="left-paw paw" transform="translate(44,150)">
+            <ellipse cx="0" cy="0" rx="34" ry="20" fill="#ffd7db"/>
+            <ellipse cx="-8" cy="-6" rx="8" ry="4" fill="#e59aa1" opacity="0.9"/>
+          </g>
+          <g class="right-paw paw" transform="translate(196,150)">
+            <ellipse cx="0" cy="0" rx="34" ry="20" fill="#ffd7db"/>
+            <ellipse cx="8" cy="-6" rx="8" ry="4" fill="#e59aa1" opacity="0.9"/>
+          </g>
+          <!-- cover elements near eyes -->
+          <g class="tear left-tear" transform="translate(74,100)">
+            <path class="tear" d="M2 0 q-4 6 0 12 q4-6 0-12" fill="#cfe9ff" opacity="0.9"></path>
+          </g>
+          <g class="tear right-tear" transform="translate(164,100)">
+            <path class="tear" d="M2 0 q-4 6 0 12 q4-6 0-12" fill="#cfe9ff" opacity="0.9"></path>
+          </g>
+        </g>
+      </svg>
     </div>
 
-    <!-- النجاح -->
-    <div class="success-overlay" id="successOverlay">
-        <img src="https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif" alt="Happy">
-        <h2>Yay! Love You! ❤️</h2>
+    <div class="card-inner">
+      <h1>Will you be my Valentine?</h1>
+      <p class="lead">Come on — try to press "No"... if you can. 💕</p>
+
+      <div class="actions" id="actions">
+        <button class="btn btn-yes" id="yesBtn" aria-label="Yes, I will">Yes 💖</button>
+        <button class="btn btn-no" id="noBtn" aria-label="No, I refuse">No 😅</button>
+      </div>
     </div>
+  </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <script>
-        // العناصر
-        const cursorEl = document.getElementById('custom-cursor');
-        const bear = document.getElementById('bear');
-        const pupils = document.querySelectorAll('.pupil');
-        const yesBtn = document.getElementById('yesBtn');
-        const noBtn = document.getElementById('noBtn');
-        const body = document.body;
-        
-        let mouseX = window.innerWidth / 2;
-        let mouseY = window.innerHeight / 2;
+  <!-- Custom cursor (heart) -->
+  <div class="cursor" id="customCursor" aria-hidden="true">
+    <div class="heart">
+      <svg class="heart-svg" viewBox="0 0 32 29" xmlns="http://www.w3.org/2000/svg">
+        <path d="M23.6 2.6C21.8 2.6 20.2 3.4 19.2 4.7 18.2 3.4 16.6 2.6 14.8 2.6 11 2.6 8 5.6 8 9.4c0 6.6 8 12.6 12 16 4-3.4 12-9.4 12-16 0-3.8-3-6.8-6.4-6.8z" fill="#ff6b9a"/>
+      </svg>
+    </div>
+  </div>
 
-        // دالة تتبع المؤشر (شغالة للكل: ماوس، تاتش، قلم)
-        window.addEventListener('pointermove', (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-            
-            // تحريك المؤشر المخصص
-            cursorEl.style.left = mouseX + 'px';
-            cursorEl.style.top = mouseY + 'px';
-            
-            updateBearLogic();
-        });
+  <!-- overlay after success -->
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="popup">
+      <h2>Yay! I love you 💕</h2>
+      <p>You're awesome — best choice ever.</p>
+      <img src="https://media.giphy.com/media/3o6Zt6ML6BklcajjsA/giphy.gif" alt="Celebration hearts">
+    </div>
+  </div>
 
-        // دالة حساب المسافة لأقرب حافة للزر (دقة عالية)
-        function getDistance(elem) {
-            const rect = elem.getBoundingClientRect();
-            const dx = Math.max(rect.left - mouseX, 0, mouseX - rect.right);
-            const dy = Math.max(rect.top - mouseY, 0, mouseY - rect.bottom);
-            return Math.sqrt(dx * dx + dy * dy);
-        }
+<script>
+/* Interactive Valentine — single-file JS
+   - Pointer tracking for mouse/pen/touch
+   - Custom cursor (heart)
+   - Vector repulsion for No button with constraints and overlap avoidance
+   - Bear pupil tracking + emotional states
+   - Confetti on Yes click
+*/
 
-        function updateBearLogic() {
-            // 1. حركة العيون (تتبع المؤشر)
-            pupils.forEach(pupil => {
-                const rect = pupil.closest('.eye').getBoundingClientRect();
-                const eyeCenterX = rect.left + rect.width / 2;
-                const eyeCenterY = rect.top + rect.height / 2;
-                const angle = Math.atan2(mouseY - eyeCenterY, mouseX - eyeCenterX);
-                const dist = Math.min(5, Math.hypot(mouseX - eyeCenterX, mouseY - eyeCenterY) / 10);
-                pupil.style.transform = `translate(calc(-50% + ${Math.cos(angle)*dist}px), calc(-50% + ${Math.sin(angle)*dist}px))`;
-            });
+(() => {
+  const card = document.getElementById('card');
+  const yesBtn = document.getElementById('yesBtn');
+  const noBtn = document.getElementById('noBtn');
+  const cursor = document.getElementById('customCursor');
+  const overlay = document.getElementById('overlay');
 
-            // 2. المسافات
-            const distYes = getDistance(yesBtn);
-            const distNo = getDistance(noBtn);
+  // Bear elements
+  const pupilL = document.getElementById('pupilL');
+  const pupilR = document.getElementById('pupilR');
+  const leftPaw = document.querySelector('.left-paw');
+  const rightPaw = document.querySelector('.right-paw');
+  const leftBlush = document.querySelector('.left-blush circle');
+  const rightBlush = document.querySelector('.right-blush circle');
+  const tearEls = document.querySelectorAll('.tear');
 
-            // 3. المنطق (Feelings)
-            if (distYes < 100) {
-                bear.classList.add('happy');
-                bear.classList.remove('sad');
-                body.style.background = "var(--bg-happy)";
-                cursorEl.style.transform = "translate(-50%, -50%) scale(1.5)"; // تكبير المؤشر
-            } else if (distNo < 120) {
-                bear.classList.add('sad');
-                bear.classList.remove('happy');
-                body.style.background = "var(--bg-sad)";
-                
-                // هروب الزر
-                if (distNo < 70) {
-                    fleeButton();
-                }
-            } else {
-                bear.classList.remove('happy');
-                bear.classList.remove('sad');
-                body.style.background = "var(--bg-neutral)";
-                cursorEl.style.transform = "translate(-50%, -50%) scale(1)";
-            }
-        }
+  // physics state for No button
+  let no = { x: window.innerWidth/2, y: window.innerHeight/2, w: 140, h:54};
+  let vel = {x:0,y:0};
+  const damping = 0.88;
+  const repelRadius = 180; // px
+  const repelStrength = 1.6; // tuning parameter
+  const minSeparation = 150; // min distance between yes and no
 
-        // منطق هروب الزر
-        function fleeButton() {
-            // تحويله لـ Fixed ليتحرك بحرية تامة
-            noBtn.style.position = 'fixed';
-            
-            // حساب حدود الشاشة الآمنة
-            const pad = 30;
-            const maxX = window.innerWidth - noBtn.offsetWidth - pad;
-            const maxY = window.innerHeight - noBtn.offsetHeight - pad;
+  // pointer (cursor / pen / touch)
+  const pointer = {x: window.innerWidth/2, y: window.innerHeight/2, active:false, type:'mouse'};
 
-            let nextX, nextY;
-            let safe = false;
-            let attempts = 0;
+  // initialize positions
+  function placeNoAtCenter(){
+    const rect = noBtn.getBoundingClientRect();
+    no.w = rect.width; no.h = rect.height;
+    no.x = window.innerWidth/2;
+    no.y = window.innerHeight/2 + 40;
+    applyNoPosition(true);
+  }
+  placeNoAtCenter();
 
-            // محاولة إيجاد مكان بعيد عن المؤشر
-            while(!safe && attempts < 10) {
-                nextX = Math.random() * maxX + pad;
-                nextY = Math.random() * maxY + pad;
+  // pointer handling: pointermove tracks mouse, pen, touch; supports pen hover (buttons==0)
+  window.addEventListener('pointermove', (ev) => {
+    pointer.x = ev.clientX;
+    pointer.y = ev.clientY;
+    pointer.type = ev.pointerType || pointer.type;
+    pointer.active = true;
+    showCursor();
+    // update custom cursor immediately
+    updateCursorTo(pointer.x, pointer.y);
+  }, {passive:true});
 
-                // المسافة بين المكان الجديد والمؤشر الحالي
-                const distToCursor = Math.hypot(nextX - mouseX, nextY - mouseY);
-                
-                // لو المكان بعيد كفاية (اكتر من 200 بكسل)، اعتمد المكان
-                if (distToCursor > 200) {
-                    safe = true;
-                }
-                attempts++;
-            }
+  window.addEventListener('pointerdown', (ev) => {
+    pointer.active = true;
+  }, {passive:true});
+  window.addEventListener('pointerup', (ev) => {
+    // keep pointer coords but mark inactive (helps mobile)
+    pointer.active = true;
+  });
 
-            noBtn.style.left = nextX + 'px';
-            noBtn.style.top = nextY + 'px';
-            
-            // كلمات عشوائية
-            const words = ["Not here!", "Too slow!", "Try again!", "Nope!", "Missed me!"];
-            noBtn.innerText = words[Math.floor(Math.random() * words.length)];
-        }
+  window.addEventListener('pointerleave', (ev) => {
+    pointer.active = false;
+    hideCursor();
+  });
 
-        // منع الضغط على زر No
-        noBtn.addEventListener('pointerdown', (e) => {
-            e.preventDefault();
-            fleeButton();
-        });
-        
-        // زر القبول
-        yesBtn.addEventListener('click', () => {
-            document.getElementById('successOverlay').classList.add('visible');
-            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
-        });
+  function showCursor(){ cursor.style.opacity = 1; cursor.style.display='block'; }
+  function hideCursor(){ cursor.style.opacity = 0; /* do not remove display to allow smooth re-show */ }
 
-    </script>
+  function updateCursorTo(x,y){
+    cursor.style.left = x + 'px';
+    cursor.style.top = y + 'px';
+  }
+
+  // Keep No button moving with physics loop
+  function applyNoPosition(skipTransition){
+    noBtn.style.transform = `translate(${no.x - no.w/2}px, ${no.y - no.h/2}px)`;
+  }
+
+  // utility
+  function dist(a,b){ const dx=a.x-b.x, dy=a.y-b.y; return Math.hypot(dx,dy); }
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+
+  // main animation loop
+  function loop(){
+    // vector repulsion from pointer to no button
+    const noCenter = {x: no.x, y: no.y};
+    const pointerPos = {x: pointer.x, y: pointer.y};
+    const d = Math.hypot(noCenter.x - pointerPos.x, noCenter.y - pointerPos.y);
+    if (d < repelRadius){
+      // compute normalized direction from pointer to no (repel away)
+      let dx = noCenter.x - pointerPos.x;
+      let dy = noCenter.y - pointerPos.y;
+      if (dx === 0 && dy === 0){ dx = (Math.random()-0.5); dy = (Math.random()-0.5); }
+      const mag = Math.hypot(dx,dy) || 1;
+      const nx = dx/mag, ny = dy/mag;
+      // strength scale with closeness (closer => stronger)
+      const scale = (1 - (d/repelRadius));
+      vel.x += nx * repelStrength * scale;
+      vel.y += ny * repelStrength * scale;
+    } else {
+      // slight center pull to avoid drifting away forever
+      const centerX = window.innerWidth/2;
+      const centerY = window.innerHeight/2 + 40;
+      let dx = centerX - no.x, dy = centerY - no.y;
+      vel.x += dx * 0.0004;
+      vel.y += dy * 0.0004;
+    }
+
+    // update pos
+    no.x += vel.x;
+    no.y += vel.y;
+
+    // apply damping
+    vel.x *= damping;
+    vel.y *= damping;
+
+    // viewport bounds (ensure entire button inside)
+    const halfW = no.w/2, halfH = no.h/2;
+    const minX = halfW + 8, maxX = window.innerWidth - halfW - 8;
+    const minY = halfH + 8, maxY = window.innerHeight - halfH - 8;
+    // clamp and slide along walls: if we hit side, zero out that velocity component if it's pointing outwards
+    if (no.x < minX){ no.x = minX; if (vel.x < 0) vel.x = 0; }
+    if (no.x > maxX){ no.x = maxX; if (vel.x > 0) vel.x = 0; }
+    if (no.y < minY){ no.y = minY; if (vel.y < 0) vel.y = 0; }
+    if (no.y > maxY){ no.y = maxY; if (vel.y > 0) vel.y = 0; }
+
+    // ensure no overlap with Yes button
+    const yesRect = yesBtn.getBoundingClientRect();
+    const yesCenter = {x: yesRect.left + yesRect.width/2, y: yesRect.top + yesRect.height/2};
+    const centerDist = Math.hypot(no.x - yesCenter.x, no.y - yesCenter.y);
+    const required = minSeparation;
+    if (centerDist < required){
+      // push No away from Yes center to maintain separation
+      let dx = no.x - yesCenter.x, dy = no.y - yesCenter.y;
+      if (dx === 0 && dy === 0){ dx = (Math.random()-0.5); dy = (Math.random()-0.5); }
+      const mag = Math.hypot(dx,dy) || 1;
+      const nx = dx/mag, ny = dy/mag;
+      const push = (required - centerDist) * 0.9;
+      no.x += nx * push;
+      no.y += ny * push;
+      // reduce velocity in the pushed direction to avoid oscillation
+      vel.x += nx * push * 0.06;
+      vel.y += ny * push * 0.06;
+    }
+
+    // apply position to DOM
+    applyNoPosition();
+
+    // scaling of buttons based on pointer -> No distance: closer => No shrinks, Yes grows
+    const closeDist = Math.hypot(no.x - pointer.x, no.y - pointer.y);
+    const closeness = clamp(1 - (closeDist / 260), 0, 1); // 0..1
+    const noScale = 1 - closeness * 0.35;
+    const yesScale = 1 + closeness * 0.28;
+    noBtn.style.transform += ` scale(${noScale})`;
+    yesBtn.style.transform = `translateZ(0) scale(${yesScale})`;
+
+    // Emotion logic for bear:
+    handleBearEmotion(pointer, yesCenter, noCenter, closeness, centerDist);
+
+    // move loop
+    requestAnimationFrame(loop);
+  } // end loop
+
+  // apply initial transform-only without adding scale concatenation problem
+  function applyNoPosition(init){
+    // set absolute via translate to pixel coordinates
+    noBtn.style.transform = `translate(${no.x - no.w/2}px, ${no.y - no.h/2}px)`;
+  }
+
+  // bear emotion handling
+  let currentMood = 'neutral';
+  function handleBearEmotion(ptr, yesCenter, noCenter, closeness, distYesNo){
+    // pupils track pointer in a bounded manner
+    try {
+      const bearRect = document.querySelector('.bear-wrap').getBoundingClientRect();
+      // eye base centers (rough approximate from SVG large viewBox)
+      // we will map pointer to pupil offsets within +/-5..7 px
+      const leftEye = {x: bearRect.left + bearRect.width * 0.28, y: bearRect.top + bearRect.height * 0.45};
+      const rightEye = {x: bearRect.left + bearRect.width * 0.72, y: bearRect.top + bearRect.height * 0.45};
+      const maxOffset = Math.max(6, bearRect.width * 0.015);
+
+      function calcPupil(eye){
+        const dx = ptr.x - eye.x, dy = ptr.y - eye.y;
+        const mag = Math.hypot(dx,dy) || 1;
+        const nx = (dx / mag) * Math.min(maxOffset, Math.abs(dx)/10 * 1.2);
+        const ny = (dy / mag) * Math.min(maxOffset, Math.abs(dy)/10 * 1.2);
+        return {nx, ny};
+      }
+      const pl = calcPupil(leftEye), pr = calcPupil(rightEye);
+      // move pupils by small pixel offsets from original cx/cy
+      // original pupil centers in SVG: 84,84 and 156,84 (see SVG)
+      pupilL.setAttribute('cx', 84 + pl.nx);
+      pupilL.setAttribute('cy', 84 + pl.ny);
+      pupilR.setAttribute('cx', 156 + pr.nx);
+      pupilR.setAttribute('cy', 84 + pr.ny);
+    } catch(e){ /* ignore */ }
+
+    // Decide mood:
+    // If pointer near Yes button => happy
+    const distToYes = Math.hypot(ptr.x - yesCenter.x, ptr.y - yesCenter.y);
+    const distToNo = Math.hypot(ptr.x - noCenter.x, ptr.y - noCenter.y);
+
+    if (distToYes < 140){
+      setMood('happy', closeness);
+    } else if (distToNo < 120 && distToNo < distToYes){
+      // chasing No => scared / covering eyes
+      setMood('sad', 1 - (distToNo / 160));
+    } else {
+      setMood('neutral', 0);
+    }
+  }
+
+  function setMood(mood, intensity){
+    if (mood === currentMood) {
+      // still update subtle things like blush opacity
+    } else {
+      currentMood = mood;
+      // manage classes on card for background changes
+      card.classList.remove('mood-happy','mood-sad');
+      if (mood === 'happy'){ card.classList.add('mood-happy'); card.classList.add('happy'); card.classList.remove('sad'); }
+      else if (mood === 'sad'){ card.classList.add('mood-sad'); card.classList.add('sad'); card.classList.remove('happy'); }
+      else { card.classList.remove('happy','sad'); }
+    }
+    // animate paws & blush & tears based on mood & intensity
+    if (mood === 'happy'){
+      // raise paws a bit, increase blush
+      leftPaw.style.transform = 'translate(-6px,-6px) rotate(-6deg)';
+      rightPaw.style.transform = 'translate(6px,-6px) rotate(6deg)';
+      leftBlush.style.opacity = 0.9;
+      rightBlush.style.opacity = 0.9;
+      tearEls.forEach(t => t.style.opacity = 0);
+    } else if (mood === 'sad'){
+      // cover eyes
+      leftPaw.style.transform = 'translate(-18px,-34px) rotate(-12deg)';
+      rightPaw.style.transform = 'translate(18px,-34px) rotate(12deg)';
+      leftBlush.style.opacity = 0.12;
+      rightBlush.style.opacity = 0.12;
+      tearEls.forEach(t => t.style.opacity = 1);
+    } else {
+      leftPaw.style.transform = 'translate(0px,0px)';
+      rightPaw.style.transform = 'translate(0px,0px)';
+      leftBlush.style.opacity = 0.4;
+      rightBlush.style.opacity = 0.4;
+      tearEls.forEach(t => t.style.opacity = 0);
+    }
+  }
+
+  // make Yes button celebrate and overlay
+  yesBtn.addEventListener('click', (e) => {
+    // confetti explosion
+    try {
+      confetti({
+        particleCount: 160,
+        spread: 100,
+        origin: { y: 0.3 }
+      });
+      confetti({
+        particleCount: 140,
+        spread: 260,
+        origin: { y: 0.6 }
+      });
+    } catch (err) {
+      console.log('confetti failed', err);
+    }
+
+    overlay.classList.add('show');
+    overlay.setAttribute('aria-hidden','false');
+    // small pulse
+    yesBtn.animate([{transform:'scale(1.15)'},{transform:'scale(1)'}], {duration:420, easing:'ease-out'});
+  });
+
+  // close overlay on click
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) {
+      overlay.classList.remove('show');
+      overlay.setAttribute('aria-hidden','true');
+    }
+  });
+
+  // No button should try to avoid click; but if a fast pointerdown happens on it (rare), bounce it
+  noBtn.addEventListener('pointerdown', (ev) => {
+    // small nudge away
+    vel.x += (no.x - ev.clientX) * 0.06;
+    vel.y += (no.y - ev.clientY) * 0.06;
+  });
+
+  // Reposition no on resize
+  window.addEventListener('resize', () => {
+    no.w = noBtn.getBoundingClientRect().width;
+    no.h = noBtn.getBoundingClientRect().height;
+    no.x = clamp(no.x, no.w/2 + 8, window.innerWidth - no.w/2 - 8);
+    no.y = clamp(no.y, no.h/2 + 8, window.innerHeight - no.h/2 - 8);
+  });
+
+  // keyboard accessibility - allow keyboard to press yes (Enter/Space when focused)
+  yesBtn.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' || ev.key === ' ') yesBtn.click();
+  });
+
+  // Start loop
+  requestAnimationFrame(loop);
+
+  // Pointer hover styling: enlarge cursor slightly when near interactive element
+  const interactiveEls = [yesBtn, noBtn];
+  function updateCursorState(){
+    const pointerRect = {x:pointer.x,y:pointer.y};
+    let hovered = false;
+    for (const el of interactiveEls){
+      const r = el.getBoundingClientRect();
+      if (pointer.x >= r.left && pointer.x <= r.right && pointer.y >= r.top && pointer.y <= r.bottom){
+        hovered = true; break;
+      }
+    }
+    if (hovered){
+      cursor.style.transform = 'translate(-50%,-50%) scale(1.06)';
+    } else {
+      cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+    }
+  }
+  setInterval(updateCursorState, 70);
+
+  // Hide default system cursor for good measure on interactive elements
+  interactiveEls.forEach(el => el.style.cursor = 'none');
+
+  // Touch-safety: on touchstart we show cursor at touch
+  window.addEventListener('touchstart', (ev) => {
+    if (ev.touches && ev.touches[0]) {
+      pointer.x = ev.touches[0].clientX; pointer.y = ev.touches[0].clientY; showCursor(); updateCursorTo(pointer.x,pointer.y);
+    }
+  }, {passive:true});
+
+  // Small initial animation
+  (function intro(){
+    card.animate([{transform:'translateY(10px)'},{transform:'translateY(0)'}], {duration:700, easing:'cubic-bezier(.2,.9,.2,1)'});
+    noBtn.animate([{transform:'translate(-50%,-50%) scale(0.9)'},{transform:'translate(-50%,-50%) scale(1)'}], {duration:600, easing:'ease-out'});
+  })();
+
+  // Safety: ensure custom cursor shows on load in case pointer already present
+  setTimeout(() => { updateCursorTo(window.innerWidth/2, window.innerHeight/2); showCursor(); }, 200);
+})();
+</script>
 </body>
 </html>
-
