@@ -16,7 +16,7 @@
             --shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; user-select: none; -webkit-user-select: none; }
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
         
         body {
             height: 100vh;
@@ -28,7 +28,7 @@
             align-items: center;
             transition: background 1s ease;
             background: var(--color-bg-happy);
-            touch-action: none; /* Critical for custom physics on mobile */
+            touch-action: none; /* Critical for Pointer Events & S-Pen Hover */
         }
 
         /* Custom Cursor */
@@ -96,6 +96,7 @@
             width: 160px;
             height: 120px;
             z-index: 1;
+            pointer-events: none;
         }
 
         .bear-svg {
@@ -157,6 +158,7 @@
             cursor: none; /* Handled by custom cursor */
             transition: transform 0.1s linear, box-shadow 0.2s;
             position: relative;
+            white-space: nowrap;
         }
 
         #yes-btn {
@@ -171,14 +173,14 @@
             color: var(--color-text);
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
             position: absolute; /* Allows physics movement */
-            /* Initial position relative to container will be set via JS */
+            /* Will be positioned via JS */
         }
 
         /* Success Overlay */
         #success-overlay {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.95);
             z-index: 10000;
             display: flex;
             flex-direction: column;
@@ -195,16 +197,16 @@
         }
 
         #success-overlay img {
-            max-width: 300px;
+            max-width: 80%;
             border-radius: 20px;
             box-shadow: 0 20px 50px rgba(0,0,0,0.1);
             margin-bottom: 20px;
         }
 
         #success-overlay h2 {
-            font-size: 3rem;
+            font-size: 2.5rem;
             color: var(--color-primary);
-            text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+            text-align: center;
         }
 
     </style>
@@ -220,24 +222,18 @@
                 <circle cx="35" cy="35" r="15" class="bear-ear-inner"/>
                 <circle cx="125" cy="35" r="25" class="bear-ear"/>
                 <circle cx="125" cy="35" r="15" class="bear-ear-inner"/>
-                
                 <ellipse cx="80" cy="70" rx="65" ry="55" class="bear-face"/>
-                
                 <ellipse cx="45" cy="80" rx="12" ry="8" class="bear-blush"/>
                 <ellipse cx="115" cy="80" rx="12" ry="8" class="bear-blush"/>
-
                 <ellipse cx="80" cy="85" rx="25" ry="20" class="bear-muzzle"/>
                 <ellipse cx="80" cy="78" rx="10" ry="7" class="bear-nose"/>
-                
                 <path d="M 70 92 Q 80 102 90 92" class="bear-mouth"/>
-
                 <g id="eyes-group">
                     <circle cx="55" cy="60" r="10" class="bear-eye-bg"/>
                     <circle cx="55" cy="60" r="4" class="bear-pupil" id="pupil-l"/>
                     <circle cx="105" cy="60" r="10" class="bear-eye-bg"/>
                     <circle cx="105" cy="60" r="4" class="bear-pupil" id="pupil-r"/>
                 </g>
-
                 <ellipse cx="30" cy="110" rx="18" ry="20" class="bear-paw bear-paw-left"/>
                 <ellipse cx="130" cy="110" rx="18" ry="20" class="bear-paw bear-paw-right"/>
             </svg>
@@ -258,7 +254,6 @@
     </div>
 
     <script>
-        // --- Setup ---
         const cursor = document.getElementById('custom-cursor');
         const yesBtn = document.getElementById('yes-btn');
         const noBtn = document.getElementById('no-btn');
@@ -268,224 +263,155 @@
         const body = document.body;
         const btnContainer = document.querySelector('.btn-container');
 
-        // State
         let mouseX = window.innerWidth / 2;
         let mouseY = window.innerHeight / 2;
         
-        // No Button Physics State
         let noBtnState = {
-            x: 0, // Relative to container center
+            x: 50,  // Offset from container center
             y: 0,
             vx: 0,
-            vy: 0,
-            targetX: 0, // Where it wants to be (visually centered initially)
-            targetY: 0
+            vy: 0
         };
 
-        // Initialize No Button Position (Right side of container)
-        // We set initial transforms in the JS to ensure logic matches visual
-        const initNoBtn = () => {
-            const containerRect = btnContainer.getBoundingClientRect();
-            // Start NO button slightly to the right
-            noBtnState.x = 40; 
-            noBtnState.y = 0;
-            updateNoBtnTransform();
-        };
+        const BUTTON_RADIUS = 30; // approx half height
+        const PADDING = 20;
 
-        // --- Event Listeners ---
-        
-        // Universal Pointer Tracking (Mouse, Touch, Pen Hover)
+        // Pointer Events for Mouse, Touch, and S-Pen Hover
         document.addEventListener('pointermove', (e) => {
             mouseX = e.clientX;
             mouseY = e.clientY;
-            
-            // Move custom cursor
             cursor.style.transform = `translate(${mouseX}px, ${mouseY}px)`;
         });
 
-        // Click Handling
-        yesBtn.addEventListener('click', handleSuccess);
-        
-        // Touch specific to prevent highlighting
-        document.addEventListener('touchstart', (e) => {
-           if(e.target !== yesBtn) e.preventDefault(); 
-        }, {passive: false});
+        // Init initial visual state
+        function updateNoBtnTransform() {
+            noBtn.style.transform = `translate(${noBtnState.x}px, ${noBtnState.y}px)`;
+        }
+        updateNoBtnTransform();
 
-        // --- Core Physics Loop (120Hz friendly) ---
+        yesBtn.addEventListener('click', handleSuccess);
+
+        // Physics Loop
         function animate() {
             requestAnimationFrame(animate);
 
-            // 1. Calculate Distances
-            const yesRect = yesBtn.getBoundingClientRect();
-            const yesCenter = { x: yesRect.left + yesRect.width/2, y: yesRect.top + yesRect.height/2 };
-            
-            // Current global position of NO button
+            // 1. Get Geometry
             const containerRect = btnContainer.getBoundingClientRect();
-            const containerCenter = { x: containerRect.left + containerRect.width/2, y: containerRect.top + containerRect.height/2 };
-            const noBtnGlobalX = containerCenter.x + noBtnState.x;
-            const noBtnGlobalY = containerCenter.y + noBtnState.y;
-
-            const distToYes = Math.hypot(mouseX - yesCenter.x, mouseY - yesCenter.y);
-            const distToNo = Math.hypot(mouseX - noBtnGlobalX, mouseY - noBtnGlobalY);
-
-            // 2. Intent Detection & Mood
-            // If closer to NO than YES (and within interaction range), get scared
-            const interactionRange = 300;
-            const dangerZone = 150;
+            const containerCx = containerRect.left + containerRect.width / 2;
+            const containerCy = containerRect.top + containerRect.height / 2;
             
-            let moodScore = 0; // 0 = Neutral/Sad, 1 = Happy
+            // Current global NO button position
+            const noGlobalX = containerCx + noBtnState.x;
+            const noGlobalY = containerCy + noBtnState.y;
 
-            if (distToYes < distToNo && distToYes < interactionRange) {
-                // Near YES
+            // YES Button global position (approximate, since it's static in flow)
+            // It sits roughly -50px from center
+            const yesGlobalX = containerCx - 60;
+            const yesGlobalY = containerCy;
+
+            // Distances
+            const distCursorToYes = Math.hypot(mouseX - yesGlobalX, mouseY - yesGlobalY);
+            const distCursorToNo = Math.hypot(mouseX - noGlobalX, mouseY - noGlobalY);
+
+            // 2. Bear Emotion Logic
+            const interactionRange = 400;
+            if (distCursorToYes < distCursorToNo && distCursorToYes < interactionRange) {
                 bearContainer.classList.add('bear-state-happy');
                 bearContainer.classList.remove('bear-state-scared');
-                moodScore = 1;
-            } else if (distToNo < dangerZone) {
-                // Near NO
+                body.style.background = 'var(--color-bg-happy)';
+            } else if (distCursorToNo < 200) {
                 bearContainer.classList.add('bear-state-scared');
                 bearContainer.classList.remove('bear-state-happy');
-                moodScore = 0;
+                body.style.background = 'var(--color-bg-sad)';
             } else {
-                // Neutral
                 bearContainer.classList.remove('bear-state-happy');
                 bearContainer.classList.remove('bear-state-scared');
-                moodScore = 0.5;
-            }
-
-            // Update Background based on mood
-            if(moodScore === 1) {
                 body.style.background = 'var(--color-bg-happy)';
-            } else if (moodScore === 0) {
-                body.style.background = 'var(--color-bg-sad)';
             }
 
-            // 3. Eye Tracking
-            // Limit eye movement radius
-            const eyeMaxOffset = 3;
-            const faceRect = bearContainer.getBoundingClientRect();
-            const faceX = faceRect.left + faceRect.width/2;
-            const faceY = faceRect.top + faceRect.height/2;
-            
-            const angle = Math.atan2(mouseY - faceY, mouseX - faceX);
-            const eyeX = Math.cos(angle) * eyeMaxOffset;
-            const eyeY = Math.sin(angle) * eyeMaxOffset;
-            
-            pupilL.style.transform = `translate(${eyeX}px, ${eyeY}px)`;
-            pupilR.style.transform = `translate(${eyeX}px, ${eyeY}px)`;
+            // 3. Eyes Logic
+            const bearRect = bearContainer.getBoundingClientRect();
+            const bearCx = bearRect.left + bearRect.width / 2;
+            const bearCy = bearRect.top + bearRect.height / 2;
+            const angle = Math.atan2(mouseY - bearCy, mouseX - bearCx);
+            const eyeOffX = Math.cos(angle) * 3;
+            const eyeOffY = Math.sin(angle) * 3;
+            pupilL.style.transform = `translate(${eyeOffX}px, ${eyeOffY}px)`;
+            pupilR.style.transform = `translate(${eyeOffX}px, ${eyeOffY}px)`;
 
-            // 4. YES Button Scaling
-            // Grows as you get closer, caps at 1.2x
+            // 4. YES Button Scale
             let scale = 1;
-            if (distToYes < 200) {
-                scale = 1 + (1 - distToYes/200) * 0.2;
-            }
+            if (distCursorToYes < 200) scale = 1 + (1 - distCursorToYes/200) * 0.2;
             yesBtn.style.transform = `scale(${scale})`;
 
-            // 5. NO Button Physics (Repulsion)
-            // Vector from Cursor -> Button
-            let dx = noBtnGlobalX - mouseX;
-            let dy = noBtnGlobalY - mouseY;
-            let dist = Math.sqrt(dx*dx + dy*dy);
-
-            // Physics Constants
-            const repulsionRadius = 120; // Radius where force kicks in
-            const forceStrength = 20; // Acceleration magnitude
-            const damping = 0.92; // Friction
-
-            if (dist < repulsionRadius) {
-                // Normalize and apply force
-                const force = (repulsionRadius - dist) / repulsionRadius;
-                const angleForce = Math.atan2(dy, dx);
-                
-                noBtnState.vx += Math.cos(angleForce) * force * forceStrength;
-                noBtnState.vy += Math.sin(angleForce) * force * forceStrength;
+            // 5. NO Button Physics
+            const repulsionDist = 150;
+            if (distCursorToNo < repulsionDist) {
+                const force = (repulsionDist - distCursorToNo) / repulsionDist;
+                const angleForce = Math.atan2(noGlobalY - mouseY, noGlobalX - mouseX);
+                const strength = 25;
+                noBtnState.vx += Math.cos(angleForce) * force * strength;
+                noBtnState.vy += Math.sin(angleForce) * force * strength;
             }
 
             // Apply Velocity
             noBtnState.x += noBtnState.vx;
             noBtnState.y += noBtnState.vy;
-
-            // Apply Damping
-            noBtnState.vx *= damping;
-            noBtnState.vy *= damping;
-
-            // Boundary & Overlap Constraints
-            // 1. Keep within screen bounds (roughly) relative to container
-            // We calculate max offset based on window size
-            const maxOffsetX = window.innerWidth / 2 - 60;
-            const maxOffsetY = window.innerHeight / 2 - 60;
-
-            if (noBtnState.x > maxOffsetX) { noBtnState.x = maxOffsetX; noBtnState.vx *= -0.5; }
-            if (noBtnState.x < -maxOffsetX) { noBtnState.x = -maxOffsetX; noBtnState.vx *= -0.5; }
-            if (noBtnState.y > maxOffsetY) { noBtnState.y = maxOffsetY; noBtnState.vy *= -0.5; }
-            if (noBtnState.y < -maxOffsetY) { noBtnState.y = -maxOffsetY; noBtnState.vy *= -0.5; }
-
-            // 2. Prevent overlap with YES button
-            // Calculate relative position to YES button center (which is roughly -40, 0 in container space)
-            // YES button is static in flow, but effectively at approx -50px relative to center
-            const yesBtnRelX = -50; 
-            const yesBtnRelY = 0;
             
-            let distBetweenButtons = Math.hypot(noBtnState.x - yesBtnRelX, noBtnState.y - yesBtnRelY);
-            const minSep = 110; // Width of buttons + margin
+            // Friction
+            noBtnState.vx *= 0.90;
+            noBtnState.vy *= 0.90;
 
-            if (distBetweenButtons < minSep) {
-                let angleSep = Math.atan2(noBtnState.y - yesBtnRelY, noBtnState.x - yesBtnRelX);
-                // Push NO button away
-                noBtnState.x = yesBtnRelX + Math.cos(angleSep) * minSep;
-                noBtnState.y = yesBtnRelY + Math.sin(angleSep) * minSep;
-                // Kill velocity towards YES
-                noBtnState.vx *= 0.5;
-                noBtnState.vy *= 0.5;
+            // 6. SCREEN BOUNDARY COLLISION (The Wall)
+            // Convert current local (x,y) to global coordinates to check bounds
+            const nextGlobalX = containerCx + noBtnState.x;
+            const nextGlobalY = containerCy + noBtnState.y;
+            const btnW = noBtn.offsetWidth / 2;
+            const btnH = noBtn.offsetHeight / 2;
+
+            // Check Left/Right Walls
+            if (nextGlobalX - btnW < PADDING) {
+                // Hit Left
+                noBtnState.x = (PADDING + btnW) - containerCx; 
+                noBtnState.vx *= -0.6; // Bounce
+            } else if (nextGlobalX + btnW > window.innerWidth - PADDING) {
+                // Hit Right
+                noBtnState.x = (window.innerWidth - PADDING - btnW) - containerCx;
+                noBtnState.vx *= -0.6;
             }
 
-            // Apply Transform
+            // Check Top/Bottom Walls
+            if (nextGlobalY - btnH < PADDING) {
+                // Hit Top
+                noBtnState.y = (PADDING + btnH) - containerCy;
+                noBtnState.vy *= -0.6;
+            } else if (nextGlobalY + btnH > window.innerHeight - PADDING) {
+                // Hit Bottom
+                noBtnState.y = (window.innerHeight - PADDING - btnH) - containerCy;
+                noBtnState.vy *= -0.6;
+            }
+
+            // 7. YES Button Overlap Prevention
+            const distBetweenButtons = Math.hypot(noGlobalX - yesGlobalX, noGlobalY - yesGlobalY);
+            if (distBetweenButtons < 110) {
+                const angleSep = Math.atan2(noGlobalY - yesGlobalY, noGlobalX - yesGlobalX);
+                noBtnState.vx += Math.cos(angleSep) * 2;
+                noBtnState.vy += Math.sin(angleSep) * 2;
+            }
+
             updateNoBtnTransform();
         }
 
-        function updateNoBtnTransform() {
-            noBtn.style.transform = `translate(${noBtnState.x}px, ${noBtnState.y}px)`;
-        }
-
         function handleSuccess() {
-            // Explosion
-            confetti({
-                particleCount: 150,
-                spread: 70,
-                origin: { y: 0.6 },
-                colors: ['#ff4d6d', '#ffccd5', '#fff']
-            });
-
-            // Loop confetti
-            const end = Date.now() + 2000;
-            (function frame() {
-                confetti({
-                particleCount: 5,
-                angle: 60,
-                spread: 55,
-                origin: { x: 0 },
-                colors: ['#ff4d6d', '#ffccd5']
-                });
-                confetti({
-                particleCount: 5,
-                angle: 120,
-                spread: 55,
-                origin: { x: 1 },
-                colors: ['#ff4d6d', '#ffccd5']
-                });
-                if (Date.now() < end) {
-                requestAnimationFrame(frame);
-                }
-            }());
-
-            // Show Overlay
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#ff4d6d', '#ffccd5', '#fff'] });
+            setInterval(() => {
+                confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ff4d6d', '#ffccd5'] });
+                confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ff4d6d', '#ffccd5'] });
+            }, 500);
             document.getElementById('success-overlay').classList.add('visible');
         }
 
-        // Init
-        initNoBtn();
         animate();
-
     </script>
 </body>
 </html>
