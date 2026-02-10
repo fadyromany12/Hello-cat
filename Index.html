@@ -10,13 +10,18 @@
         :root {
             --bg-normal: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
             --bg-happy: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
-            --bg-sad: linear-gradient(135deg, #2c3e50 0%, #4ca1af 100%); /* لون كئيب أعمق */
+            --bg-sad: linear-gradient(135deg, #2c3e50 0%, #4ca1af 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
             margin: 0;
             padding: 0;
-            height: 100vh;
+            height: 100dvh; /* Dynamic viewport height for mobile */
             display: flex;
             justify-content: center;
             align-items: center;
@@ -25,6 +30,7 @@
             overflow: hidden;
             transition: background 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
             touch-action: none;
+            user-select: none;
         }
 
         .wrapper {
@@ -33,16 +39,18 @@
             flex-direction: column;
             align-items: center;
             width: 100%;
+            height: 100%;
+            justify-content: center;
         }
 
-        /* === رسم الدبدوب === */
+        /* BEAR STYLES */
         .bear-container {
             position: relative;
             width: 200px;
             height: 180px;
-            margin-bottom: -40px;
+            margin-bottom: -45px;
             z-index: 2;
-            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); /* حركة ناعمة للرأس */
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         .ear {
@@ -170,8 +178,7 @@
         .tears.left { left: 30px; }
         .tears.right { right: 30px; }
 
-        /* === حالات الدبدوب === */
-        /* سعيد */
+        /* Bear States */
         .bear-container.happy .cheeks { opacity: 1; transform: scale(1.3); }
         .bear-container.happy .mouth { 
             border-radius: 0 0 25px 25px; 
@@ -181,7 +188,6 @@
         .bear-container.happy .pupil { width: 18px; height: 18px; }
         .bear-container.happy .ear { transform: translateY(-5px); }
 
-        /* حزين */
         .bear-container.sad .mouth {
             border-bottom: none;
             border-top: 3px solid #6b4c35;
@@ -202,40 +208,41 @@
             100% { transform: translateY(20px) rotate(45deg); opacity: 0; }
         }
 
-        /* === الكارت === */
+        /* Card Styles */
         .card {
-            background: rgba(255, 255, 255, 0.6);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            padding: 30px;
-            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            padding: 30px 20px;
+            border-radius: 35px;
             text-align: center;
-            box-shadow: 0 15px 45px rgba(0,0,0,0.1);
+            box-shadow: 0 15px 45px rgba(0,0,0,0.15);
             border: 2px solid rgba(255, 255, 255, 0.8);
             width: 85%;
-            max-width: 380px;
+            max-width: 360px;
             z-index: 1;
         }
 
         h1 {
             font-family: 'Pacifico', cursive;
             color: #d63384;
-            font-size: 2.2rem;
+            font-size: 2rem;
             margin: 0 0 25px 0;
             text-shadow: 2px 2px 0px rgba(255,255,255,0.6);
+            line-height: 1.3;
         }
 
         .btn-group {
             display: flex;
             justify-content: center;
-            gap: 20px;
+            gap: 15px;
             margin-top: 10px;
             min-height: 60px;
             position: relative; 
         }
 
         button {
-            padding: 14px 35px;
+            padding: 14px 30px;
             font-size: 1.1rem;
             border: none;
             border-radius: 50px;
@@ -246,7 +253,6 @@
             box-shadow: 0 5px 15px rgba(0,0,0,0.1);
             white-space: nowrap;
             z-index: 10;
-            -webkit-tap-highlight-color: transparent;
         }
 
         #yesBtn {
@@ -258,14 +264,12 @@
         #noBtn {
             background: linear-gradient(45deg, #ff416c, #ff4b2b);
             color: white;
-            position: relative; /* يبدأ كـ Relative */
-            /* حركة الهروب الناعمة */
+            position: relative; 
             transition: left 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), 
-                        top 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), 
-                        transform 0.2s;
+                        top 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
         }
 
-        /* شاشة النجاح */
+        /* Success Overlay */
         .success-overlay {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -282,7 +286,6 @@
         .success-overlay.show { opacity: 1; pointer-events: all; }
         .success-overlay img { border-radius: 20px; width: 85%; max-width: 320px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
         .success-overlay h2 { font-family: 'Pacifico'; color: #ff4d6d; font-size: 2.5rem; margin-top: 20px; text-align: center; }
-
     </style>
 </head>
 <body>
@@ -328,28 +331,22 @@
         const body = document.body;
         const successOverlay = document.getElementById('successOverlay');
 
-        let cursorX = 0;
-        let cursorY = 0;
+        let cursorX = window.innerWidth / 2;
+        let cursorY = window.innerHeight / 2;
 
-        // دالة دقيقة جداً لحساب المسافة لأقرب حافة (Bounding Box Distance)
-        // دي أهم حتة عشان الدبدوب يكون ذكي
+        // Accurate distance calculation to button edge
         function getDistanceToElement(x, y, element) {
             const rect = element.getBoundingClientRect();
-            
-            // حساب المسافة لأقرب نقطة في المستطيل
-            // لو النقطة داخل المستطيل، المسافة هتبقى 0
             const dx = Math.max(rect.left - x, 0, x - rect.right);
             const dy = Math.max(rect.top - y, 0, y - rect.bottom);
-            
             return Math.sqrt(dx * dx + dy * dy);
         }
 
-        // تحديث حركة العيون ومنطق القرب
         function updateLogic(x, y) {
             cursorX = x;
             cursorY = y;
 
-            // 1. حركة العيون (Eye Tracking)
+            // Eye Tracking
             pupils.forEach(pupil => {
                 const rect = pupil.closest('.eye-bg').getBoundingClientRect();
                 const eyeX = rect.left + rect.width / 2;
@@ -361,30 +358,25 @@
                 pupil.style.transform = `translate(calc(-50% + ${xMove}px), calc(-50% + ${yMove}px))`;
             });
 
-            // 2. حساب المسافة الدقيقة (Smart Proximity)
+            // Proximity Logic
             const distToYes = getDistanceToElement(x, y, yesBtn);
             const distToNo = getDistanceToElement(x, y, noBtn);
 
-            // 3. المنطق (Thresholds)
-            // اقتراب من Yes
             if (distToYes < 100) { 
                 bear.classList.add('happy');
                 bear.classList.remove('sad');
                 body.style.background = "var(--bg-happy)";
             } 
-            // اقتراب من No
             else if (distToNo < 100) { 
                 bear.classList.add('sad');
                 bear.classList.remove('happy');
                 body.style.background = "var(--bg-sad)";
                 
-                // هروب الزرار (Zone of Danger)
-                // وسعنا المنطقة شوية (60px) عشان يهرب بدري شوية وبنعومة
-                if (distToNo < 60) {
+                // Trigger flee earlier (80px) for better responsiveness
+                if (distToNo < 80) {
                     moveNoBtn();
                 }
             } 
-            // حالة محايدة
             else {
                 bear.classList.remove('happy');
                 bear.classList.remove('sad');
@@ -392,17 +384,15 @@
             }
         }
 
-        // استخدام pointermove لدعم الماوس، التاتش، والقلم بدقة عالية
+        // Handles Touch, Mouse, and Pen (S-Pen)
         window.addEventListener('pointermove', (e) => {
             updateLogic(e.clientX, e.clientY);
         });
 
-        // دالة الهروب الذكية
+        // Smart Flee Logic
         const moveNoBtn = () => {
-            // تحويل الزر لـ Fixed عشان يتحرك في الشاشة كلها
             noBtn.style.position = 'fixed';
             
-            // أبعاد الشاشة الآمنة (مع هوامش)
             const padding = 20;
             const maxW = window.innerWidth - noBtn.offsetWidth - padding;
             const maxH = window.innerHeight - noBtn.offsetHeight - padding;
@@ -410,48 +400,41 @@
             let newX, newY;
             let safetyCounter = 0;
 
-            // محاولة إيجاد مكان آمن (بعيد عن المؤشر الحالي)
-            // بنحاول 10 مرات نلاقي مكان عشوائي مش تحت صباعك
+            // Find a safe spot away from current cursor
             do {
                 newX = Math.random() * maxW + padding / 2;
                 newY = Math.random() * maxH + padding / 2;
                 
-                // التأكد ان القيم مش سالبة
                 newX = Math.max(padding, newX);
                 newY = Math.max(padding, newY);
                 
-                // بنحسب المسافة بين المكان الجديد المقترح وبين مؤشرك الحالي
                 const distToNewSpot = Math.sqrt(
                     Math.pow(newX - cursorX, 2) + Math.pow(newY - cursorY, 2)
                 );
 
-                // لو المكان بعيد كفاية (اكتر من 150 بكسل) اقبله
                 if (distToNewSpot > 150) break;
 
                 safetyCounter++;
-            } while (safetyCounter < 10);
+            } while (safetyCounter < 15);
 
             noBtn.style.left = newX + 'px';
             noBtn.style.top = newY + 'px';
             
-            // تغيير النص بشكل عشوائي
             const phrases = ["Nope!", "Too slow!", "Try harder!", "Not here!", "Missed me!", "Oops!"];
             noBtn.innerText = phrases[Math.floor(Math.random() * phrases.length)];
         };
 
-        // أحداث إضافية لضمان عدم الضغط
+        // Safety listeners
         noBtn.addEventListener('click', moveNoBtn);
         noBtn.addEventListener('pointerdown', (e) => { 
-            e.preventDefault(); // منع الضغط
+            e.preventDefault(); 
             moveNoBtn(); 
         });
 
-        // زر القبول
         yesBtn.addEventListener('click', () => {
             successOverlay.classList.add('show');
             body.style.background = "var(--bg-happy)";
             
-            // تأثيرات الاحتفال
             const duration = 3000;
             const end = Date.now() + duration;
             (function frame() {
@@ -464,5 +447,4 @@
     </script>
 </body>
 </html>
-
 
